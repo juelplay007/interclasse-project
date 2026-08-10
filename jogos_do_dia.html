@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jogos do Dia • BORA JOGAR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+    body {
+      background: radial-gradient(circle at top left, #0a1f12, #050505);
+      background-attachment: fixed;
+      color: white;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(10,10,10,0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .title-gradient {
+      background: linear-gradient(90deg, #ffffff, #22c55e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .green-button {
+      background: #22c55e;
+      color: #000;
+      font-weight: 700;
+      transition: 0.3s;
+    }
+    .green-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(34,197,94,0.3);
+    }
+    .secondary-button {
+      border: 1px solid rgba(255,255,255,0.1);
+      color: white;
+      transition: 0.3s;
+    }
+    .secondary-button:hover {
+      border-color: #22c55e;
+      color: #22c55e;
+    }
+    .game-card {
+      background: #0d0d0d;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 18px 20px;
+      transition: 0.3s;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .game-card:hover {
+      border-color: #22c55e;
+      box-shadow: 0 0 25px rgba(34,197,94,0.05);
+    }
+    .game-card .vs {
+      font-weight: 700;
+      color: rgba(255,255,255,0.15);
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+    }
+    .game-card .team {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .game-card .team.empty {
+      color: rgba(255,255,255,0.2);
+      font-weight: 400;
+    }
+    .sport-tag {
+      background: rgba(34,197,94,0.12);
+      color: #22c55e;
+      padding: 2px 12px;
+      border-radius: 30px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .empty-state {
+      background: rgba(255,255,255,0.02);
+      border: 1px dashed rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 40px 20px;
+      text-align: center;
+      color: rgba(255,255,255,0.3);
+    }
+  </style>
+</head>
+<body>
+
+<header class="fixed top-0 w-full z-40 glass px-6 py-4 flex flex-wrap items-center justify-between">
+  <div class="flex items-center gap-3">
+    <h1 class="text-2xl font-black italic text-white">BORA <span class="text-[#22c55e]">JOGAR</span></h1>
+    <span class="text-xs text-zinc-500 hidden sm:inline">• Jogos do Dia</span>
+  </div>
+  <nav class="flex gap-3 mt-2 sm:mt-0">
+    <a href="index.html" class="secondary-button px-4 py-2 rounded-xl text-sm font-medium">Início</a>
+    <a href="chaveamento_usuario.html" class="secondary-button px-4 py-2 rounded-xl text-sm font-medium">Chaveamentos</a>
+    <a href="jogos_do_dia.html" class="green-button px-4 py-2 rounded-xl text-sm font-medium">Jogos do Dia</a>
+  </nav>
+</header>
+
+<main class="pt-28 pb-20 px-6 max-w-4xl mx-auto">
+  <div class="mb-12">
+    <h1 class="text-4xl md:text-5xl font-black italic title-gradient uppercase">Jogos do Dia</h1>
+    <p class="text-zinc-400 mt-2">Confrontos agendados para hoje – todos os times preenchidos</p>
+  </div>
+
+  <div id="jogos-container"></div>
+</main>
+
+<script>
+  const sports = ["Futsal", "Carimba", "Vôlei", "Xadrez", "Dança"];
+
+  function getVal(id) {
+    return localStorage.getItem(id) || '';
+  }
+
+  function renderJogosDoDia() {
+    const container = document.getElementById('jogos-container');
+    container.innerHTML = '';
+
+    let jogos = [];
+
+    sports.forEach(sport => {
+      const prefix = sport.toLowerCase().replace(/[^a-z]/g, '');
+      // Coleta todos os jogos das quartas (4 jogos)
+      const qIds = [
+        [`${prefix}_q1_t1`, `${prefix}_q1_t2`],
+        [`${prefix}_q2_t1`, `${prefix}_q2_t2`],
+        [`${prefix}_q3_t1`, `${prefix}_q3_t2`],
+        [`${prefix}_q4_t1`, `${prefix}_q4_t2`]
+      ];
+
+      qIds.forEach(([id1, id2]) => {
+        const t1 = getVal(id1);
+        const t2 = getVal(id2);
+        // só exibe se ambos os times estiverem preenchidos (não vazios e não "A definir")
+        if (t1 && t1 !== 'A definir' && t2 && t2 !== 'A definir') {
+          jogos.push({
+            sport: sport,
+            time1: t1,
+            time2: t2
+          });
+        }
+      });
+
+      // Também podemos incluir semifinais e final se estiverem preenchidos? Vamos só quartas para "jogos do dia".
+      // Mas se quiser incluir todos os jogos com dois times definidos, podemos adicionar também.
+      // Vamos incluir todos os jogos de todas as rodadas que tiverem dois times.
+      const allMatches = [
+        [`${prefix}_q1_t1`, `${prefix}_q1_t2`],
+        [`${prefix}_q2_t1`, `${prefix}_q2_t2`],
+        [`${prefix}_q3_t1`, `${prefix}_q3_t2`],
+        [`${prefix}_q4_t1`, `${prefix}_q4_t2`],
+        [`${prefix}_s1_t1`, `${prefix}_s1_t2`],
+        [`${prefix}_s2_t1`, `${prefix}_s2_t2`],
+        [`${prefix}_f_t1`, `${prefix}_f_t2`]
+      ];
+      // já adicionamos as quartas, mas podemos adicionar as outras se quiser.
+      // Para não duplicar, vamos adicionar apenas as que não são quartas.
+      // Mas para simplificar, vou refazer: coletar todos os jogos com dois times definidos.
+    });
+
+    // Refazendo para incluir todas as rodadas sem duplicar
+    const allGames = [];
+    sports.forEach(sport => {
+      const prefix = sport.toLowerCase().replace(/[^a-z]/g, '');
+      const matchIds = [
+        [`${prefix}_q1_t1`, `${prefix}_q1_t2`],
+        [`${prefix}_q2_t1`, `${prefix}_q2_t2`],
+        [`${prefix}_q3_t1`, `${prefix}_q3_t2`],
+        [`${prefix}_q4_t1`, `${prefix}_q4_t2`],
+        [`${prefix}_s1_t1`, `${prefix}_s1_t2`],
+        [`${prefix}_s2_t1`, `${prefix}_s2_t2`],
+        [`${prefix}_f_t1`, `${prefix}_f_t2`]
+      ];
+      matchIds.forEach(([id1, id2]) => {
+        const t1 = getVal(id1);
+        const t2 = getVal(id2);
+        if (t1 && t1 !== 'A definir' && t1 !== 'Vencedor Q1' && t1 !== 'Vencedor Q2' && t1 !== 'Vencedor Q3' && t1 !== 'Vencedor Q4' && t1 !== 'Vencedor S1' && t1 !== 'Vencedor S2' &&
+            t2 && t2 !== 'A definir' && t2 !== 'Vencedor Q1' && t2 !== 'Vencedor Q2' && t2 !== 'Vencedor Q3' && t2 !== 'Vencedor Q4' && t2 !== 'Vencedor S1' && t2 !== 'Vencedor S2') {
+          allGames.push({ sport, time1: t1, time2: t2 });
+        }
+      });
+    });
+
+    if (allGames.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p class="text-xl font-semibold">Nenhum jogo programado para hoje</p>
+          <p class="text-sm mt-2">Preencha os confrontos no painel administrativo.</p>
+        </div>
+      `;
+      return;
+    }
+
+    // Agrupa por esporte para exibir com cabeçalho
+    const grouped = {};
+    allGames.forEach(g => {
+      if (!grouped[g.sport]) grouped[g.sport] = [];
+      grouped[g.sport].push(g);
+    });
+
+    for (const [sport, games] of Object.entries(grouped)) {
+      const section = document.createElement('div');
+      section.className = 'mb-10';
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center gap-3 mb-4';
+      header.innerHTML = `
+        <span class="sport-tag">${sport}</span>
+        <span class="text-xs text-zinc-500">${games.length} jogo${games.length>1?'s':''}</span>
+      `;
+      section.appendChild(header);
+
+      games.forEach(game => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        card.innerHTML = `
+          <div class="flex items-center gap-3 flex-1 min-w-[120px]">
+            <span class="team">${game.time1}</span>
+          </div>
+          <span class="vs">VS</span>
+          <div class="flex items-center gap-3 flex-1 justify-end min-w-[120px]">
+            <span class="team">${game.time2}</span>
+          </div>
+        `;
+        section.appendChild(card);
+      });
+
+      container.appendChild(section);
+    }
+  }
+
+  window.onload = renderJogosDoDia;
+</script>
+</body>
+</html>

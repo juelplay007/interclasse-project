@@ -1,0 +1,196 @@
+<!-- =========================================
+ BORA JOGAR - SISTEMA INTERCLASSE
+ BASE HTML + CSS + JS
+========================================= -->
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>PÁGINA INICIAL</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+
+    body{
+      background:#050505;
+      color:white;
+      font-family:Arial, Helvetica, sans-serif;
+      overflow-x:hidden;
+    }
+
+    ::-webkit-scrollbar{
+      width:5px;
+      height:5px;
+    }
+
+    ::-webkit-scrollbar-thumb{
+      background:#1ed760;
+      border-radius:999px;
+    }
+
+    .glass{
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+      backdrop-filter:blur(12px);
+    }
+
+    .green-glow{
+      box-shadow:
+      0 0 20px rgba(30,215,96,.25),
+      0 0 50px rgba(30,215,96,.08);
+    }
+
+    .title-gradient{
+      background:linear-gradient(90deg,#fff,#1ed760);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .live-dot{
+      animation:pulse 1s infinite;
+    }
+
+    @keyframes pulse{
+
+      0%{
+        transform:scale(1);
+        opacity:1;
+      }
+
+      50%{
+        transform:scale(1.4);
+        opacity:.4;
+      }
+
+      100%{
+        transform:scale(1);
+        opacity:1;
+      }
+
+    }
+
+    .winner{
+      border:1px solid #1ed760;
+      box-shadow:0 0 15px rgba(30,215,96,.2);
+    }
+
+    .bracket-line{
+      width:70px;
+      height:2px;
+      background:linear-gradient(to right,#1ed760,#ffffff20);
+      position:absolute;
+      top:50%;
+      right:-70px;
+    }
+
+    .tab-active{
+      background:#4ade80;
+      color:black;
+      font-weight:bold;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="sticky top-0 z-50 bg-black/80 backdrop-blur-xl border-b border-white/5">
+
+  <div class="max-w-7xl mx-auto px-5 py-5 flex items-center justify-between">
+
+    <div class="flex justify-center">
+  <h1 class="text-4xl font-black italic title-gradient text-center w-full">
+  BORA JOGAR
+</h1>
+</div>
+
+    <!-- MENU -->
+    <div class="hidden md:flex gap-8 text-sm text-zinc-400">
+
+      
+
+      
+
+    
+
+    </div>
+
+  </div>
+
+</header>
+
+<!-- HERO -->
+<section class="relative min-h-[70vh] flex items-center justify-center">
+
+  <div class="absolute inset-0">
+
+    <img
+      src="2f0947e1ff1a053b1237f7af9a029b18.jpg"
+      class="w-full h-full object-cover opacity-200"
+    >
+
+    <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/70 to-black"></div>
+
+  </div>
+
+  <div class="relative z-10 text-center px-5 max-w-5xl">
+
+    <div class="mb-6">
+
+      
+
+    </div>
+
+    <h1 class="text-5xl md:text-7xl font-black italic leading-tight">
+
+   INTERCLASSE 
+      <span class="title-gradient">
+        MG 
+      
+      </span>
+
+    </h1>
+
+    
+
+    <div class="flex flex-col md:flex-row gap-4 justify-center mt-10">
+
+     
+
+      <button onclick="window.location.href='chaveamento_usuario.html'" class="px-8 py-4 rounded-2xl border border-white/10 hover:border-green-400 hover:text-green-400 transition-all">
+       VER CHAVEAMENTOS
+      </button>
+
+       <button onclick="window.location.href='jogos_do_dia.html'" class="px-8 py-4 rounded-2xl border border-white/10 hover:border-green-400 hover:text-green-400 transition-all">
+      JOGOS DO DIA
+      </button>
+
+     
+
+    </div>
+
+  </div>
+
+</section>
+
+
+    <!-- RIGHT -->
+    <div class="space-y-5">
+
+      
+
+    </div>
+
+  </div>
+
+</section>
+
+
+
+</body>
+</html>

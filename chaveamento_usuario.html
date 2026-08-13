@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chaveamentos • BORA JOGAR</title>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+    body {
+      background: radial-gradient(circle at top left, #0a1f12, #050505);
+      background-attachment: fixed;
+      color: white;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(10,10,10,0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .title-gradient {
+      background: linear-gradient(90deg, #ffffff, #22c55e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .green-button {
+      background: #22c55e;
+      color: #000;
+      font-weight: 700;
+      transition: 0.3s;
+    }
+    .green-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(34,197,94,0.3);
+    }
+    .secondary-button {
+      border: 1px solid rgba(255,255,255,0.1);
+      color: white;
+      transition: 0.3s;
+    }
+    .secondary-button:hover {
+      border-color: #22c55e;
+      color: #22c55e;
+    }
+    .match-card {
+      background: #0d0d0d;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 10px 14px;
+      transition: 0.3s;
+      min-width: 160px;
+    }
+    .match-card:hover {
+      border-color: #22c55e;
+      box-shadow: 0 0 20px rgba(34,197,94,0.05);
+    }
+    .champion-card {
+      background: rgba(34,197,94,0.06);
+      border: 2px solid #22c55e;
+      box-shadow: 0 0 30px rgba(34,197,94,0.15);
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+    .champion-card .team-name {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #22c55e;
+      text-transform: uppercase;
+    }
+    .round-label {
+      font-size: 0.7rem;
+      color: #22c55e;
+      letter-spacing: 2px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .sport-section {
+      background: rgba(255,255,255,0.01);
+      border-radius: 24px;
+      padding: 30px 20px;
+      margin-bottom: 40px;
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    .bracket-tree {
+      display: flex;
+      gap: 2.5rem;
+      align-items: stretch;
+      overflow-x: auto;
+      padding: 20px 0 30px;
+    }
+    .round-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 20px;
+      min-width: 170px;
+    }
+    .team-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .team-badge {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      opacity: 0.4;
+    }
+    .team-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .vs-badge {
+      font-size: 0.6rem;
+      color: rgba(255,255,255,0.2);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .empty-team {
+      color: rgba(255,255,255,0.2);
+      font-weight: 400;
+      font-size: 0.85rem;
+    }
+    .loading {
+      text-align: center;
+      padding: 50px;
+      color: rgba(255,255,255,0.4);
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header class="fixed top-0 w-full z-40 glass px-6 py-4 flex flex-wrap items-center justify-between">
+  <div class="flex items-center gap-3">
+    <h1 class="text-2xl font-black italic text-white">BORA <span class="text-[#22c55e]">JOGAR</span></h1>
+    <span class="text-xs text-zinc-500 hidden sm:inline">• Chaveamentos</span>
+  </div>
+  <nav class="flex gap-3 mt-2 sm:mt-0">
+    <a href="Pagina_inicial.html" class="secondary-button px-4 py-2 rounded-xl text-sm font-medium">Início</a>
+    <a href="chaveamento_usuario.html" class="green-button px-4 py-2 rounded-xl text-sm font-medium">Chaveamentos</a>
+    <a href="jogos_do_dia.html" class="secondary-button px-4 py-2 rounded-xl text-sm font-medium">Jogos do Dia</a>
+  </nav>
+</header>
+
+<main class="pt-28 pb-20 px-6 max-w-7xl mx-auto">
+  <div class="mb-12">
+    <h1 class="text-4xl md:text-5xl font-black italic title-gradient uppercase">Chaveamentos</h1>
+    <p class="text-zinc-400 mt-2">Todos os confrontos organizados no estilo Champions League</p>
+  </div>
+  <div id="bracket-container"><div class="loading">🔄 Carregando chaveamentos...</div></div>
+</main>
+
+<script>
+  // ============================================================
+  // 🔥 CONFIGURAÇÃO DO FIREBASE - SUAS CREDENCIAIS
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyM9G8GJcLvZ_LzrNQpSxrenxh7o-bM",
+    authDomain: "interclasse-17637.firebaseapp.com",
+    databaseURL: "https://interclasse-17637-default-rtdb.firebaseio.com",
+    projectId: "interclasse-17637",
+    storageBucket: "interclasse-17637.firebasestorage.app",
+    messagingSenderId: "1875919580313",
+    appId: "1:1875919580313:web:f7befa1a7df0e44d2f1c08",
+    measurementId: "G-DDGPPMN8ZL"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const database = firebase.database();
+
+  const sports = ["Futsal", "Carimba", "Vôlei", "Xadrez", "Dança"];
+
+  function renderBrackets() {
+    const container = document.getElementById('bracket-container');
+    container.innerHTML = '';
+
+    let totalEsportes = sports.length;
+    let esportesRenderizados = 0;
+
+    sports.forEach(sport => {
+      const prefix = sport.toLowerCase().replace(/[^a-z]/g, '');
+      const keys = [
+        `${prefix}_q1_t1`, `${prefix}_q1_t2`,
+        `${prefix}_q2_t1`, `${prefix}_q2_t2`,
+        `${prefix}_q3_t1`, `${prefix}_q3_t2`,
+        `${prefix}_q4_t1`, `${prefix}_q4_t2`,
+        `${prefix}_s1_t1`, `${prefix}_s1_t2`,
+        `${prefix}_s2_t1`, `${prefix}_s2_t2`,
+        `${prefix}_f_t1`, `${prefix}_f_t2`,
+        `${prefix}_champion`
+      ];
+
+      const values = {};
+      let loaded = 0;
+
+      keys.forEach(key => {
+        const ref = database.ref('chaveamentos/' + key);
+        ref.once('value').then(snapshot => {
+          values[key] = snapshot.val() || '';
+          loaded++;
+          if (loaded === keys.length) {
+            renderSport(sport, prefix, values, container);
+            esportesRenderizados++;
+            if (esportesRenderizados === totalEsportes) {
+              const loading = container.querySelector('.loading');
+              if (loading) loading.remove();
+            }
+          }
+        }).catch(err => {
+          console.warn('Erro ao carregar ' + key + ':', err);
+          values[key] = '';
+          loaded++;
+          if (loaded === keys.length) {
+            renderSport(sport, prefix, values, container);
+            esportesRenderizados++;
+            if (esportesRenderizados === totalEsportes) {
+              const loading = container.querySelector('.loading');
+              if (loading) loading.remove();
+            }
+          }
+        });
+      });
+    });
+  }
+
+  function renderSport(sport, prefix, values, container) {
+    const section = document.createElement('section');
+    section.className = 'sport-section';
+
+    const header = document.createElement('div');
+    header.className = 'flex items-center gap-4 mb-6';
+    header.innerHTML = `
+      <div class="w-2 h-8 bg-green-500 rounded-full shadow-[0_0_15px_#22c55e]"></div>
+      <h2 class="text-2xl font-black text-white tracking-wide uppercase">${sport}</h2>
+    `;
+    section.appendChild(header);
+
+    const tree = document.createElement('div');
+    tree.className = 'bracket-tree';
+
+    const rounds = [
+      {
+        label: 'Quartas',
+        matches: [
+          [values[`${prefix}_q1_t1`] || 'A definir', values[`${prefix}_q1_t2`] || 'A definir'],
+          [values[`${prefix}_q2_t1`] || 'A definir', values[`${prefix}_q2_t2`] || 'A definir'],
+          [values[`${prefix}_q3_t1`] || 'A definir', values[`${prefix}_q3_t2`] || 'A definir'],
+          [values[`${prefix}_q4_t1`] || 'A definir', values[`${prefix}_q4_t2`] || 'A definir']
+        ]
+      },
+      {
+        label: 'Semifinais',
+        matches: [
+          [values[`${prefix}_s1_t1`] || 'Vencedor Q1', values[`${prefix}_s1_t2`] || 'Vencedor Q2'],
+          [values[`${prefix}_s2_t1`] || 'Vencedor Q3', values[`${prefix}_s2_t2`] || 'Vencedor Q4']
+        ]
+      },
+      {
+        label: 'Final',
+        matches: [
+          [values[`${prefix}_f_t1`] || 'Vencedor S1', values[`${prefix}_f_t2`] || 'Vencedor S2']
+        ]
+      },
+      {
+        label: 'Campeão',
+        matches: [
+          [values[`${prefix}_champion`] || 'TBD', '']
+        ],
+        isChampion: true
+      }
+    ];
+
+    rounds.forEach((round) => {
+      const col = document.createElement('div');
+      col.className = 'round-column';
+
+      const label = document.createElement('div');
+      label.className = 'round-label';
+      label.textContent = round.label;
+      col.appendChild(label);
+
+      round.matches.forEach((match) => {
+        const card = document.createElement('div');
+        card.className = round.isChampion ? 'champion-card' : 'match-card';
+
+        if (round.isChampion) {
+          const name = document.createElement('div');
+          name.className = 'team-name';
+          name.textContent = match[0] || 'TBD';
+          card.appendChild(name);
+        } else {
+          const t1 = document.createElement('div');
+          t1.className = 'team-row';
+          t1.innerHTML = `
+            <span class="team-badge"></span>
+            <span class="team-name ${!match[0] || match[0]==='A definir' ? 'empty-team' : ''}">${match[0] || 'A definir'}</span>
+          `;
+          card.appendChild(t1);
+
+          const vs = document.createElement('div');
+          vs.className = 'vs-badge text-center';
+          vs.textContent = 'VS';
+          card.appendChild(vs);
+
+          const t2 = document.createElement('div');
+          t2.className = 'team-row';
+          t2.innerHTML = `
+            <span class="team-badge"></span>
+            <span class="team-name ${!match[1] || match[1]==='A definir' ? 'empty-team' : ''}">${match[1] || 'A definir'}</span>
+          `;
+          card.appendChild(t2);
+        }
+        col.appendChild(card);
+      });
+
+      tree.appendChild(col);
+    });
+
+    section.appendChild(tree);
+    container.appendChild(section);
+  }
+
+  window.onload = renderBrackets;
+</script>
+</body>
+</html>

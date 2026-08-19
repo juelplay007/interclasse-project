@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>ADMIN • BORA JOGAR</title>
 
-  <!-- Firebase -->
+  <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
   <!-- Tailwind -->
@@ -43,6 +44,11 @@
     .green-button:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 30px rgba(34,197,94,0.3);
+    }
+    .green-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
     }
     .secondary-button {
       border: 1px solid rgba(255,255,255,0.1);
@@ -143,11 +149,6 @@
       color: rgba(255,255,255,0.15);
       font-weight: 400;
     }
-    .divider {
-      height: 1px;
-      background: rgba(255,255,255,0.04);
-      margin: 4px 0;
-    }
     .champion-box {
       background: rgba(34,197,94,0.04);
       border: 2px solid #22c55e;
@@ -189,6 +190,24 @@
       box-shadow: 0 10px 30px rgba(34,197,94,0.3);
     }
     #toast.show { bottom: 20px; }
+    .user-info {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.8rem;
+    }
+    .logout-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.5);
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .logout-btn:hover {
+      border-color: #ef4444;
+      color: #ef4444;
+    }
   </style>
 </head>
 <body>
@@ -197,7 +216,9 @@
   <div class="flex items-center gap-3">
     <h1 class="text-2xl font-black italic text-white">ADMIN <span class="text-[#22c55e]">•</span> BORA JOGAR</h1>
   </div>
-  <div class="flex gap-3 mt-2 sm:mt-0">
+  <div class="flex items-center gap-3 mt-2 sm:mt-0 flex-wrap">
+    <span id="userEmail" class="user-info hidden"></span>
+    <button onclick="logout()" id="logoutBtn" class="logout-btn hidden">Sair</button>
     <button onclick="window.location.href='chaveamento_usuario.html'" class="secondary-button px-4 py-2 rounded-xl text-sm font-medium">
       Ver chaveamento
     </button>
@@ -219,7 +240,7 @@
 
 <script>
   // ============================================================
-  // 🔥 FIREBASE CONFIG
+  // 🔥 CONFIGURAÇÃO ÚNICA DO FIREBASE
   // ============================================================
   const firebaseConfig = {
     apiKey: "AIzaSyM9G8GJcLvZ_LzrNQpSxrenxh7o-bM",
@@ -231,13 +252,48 @@
     appId: "1:1875919580313:web:f7befa1a7df0e44d2f1c08",
     measurementId: "G-DDGPPMN8ZL"
   };
+
+  // Inicializar Firebase UMA VEZ
   firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
   const database = firebase.database();
 
+  // ============================================================
+  // 🔐 VERIFICAR AUTENTICAÇÃO
+  // ============================================================
+  const userEmailSpan = document.getElementById('userEmail');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  auth.onAuthStateChanged((user) => {
+    if (!user) {
+      // Se não estiver logado, redirecionar para o login
+      window.location.href = 'index.html';
+    } else {
+      // Mostrar email do usuário logado
+      userEmailSpan.textContent = `👤 ${user.email}`;
+      userEmailSpan.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+    }
+  });
+
+  // ============================================================
+  // 🚪 FUNÇÃO DE LOGOUT
+  // ============================================================
+  function logout() {
+    auth.signOut().then(() => {
+      window.location.href = 'index.html';
+    }).catch((error) => {
+      console.error('Erro ao sair:', error);
+    });
+  }
+
+  // ============================================================
+  // 📦 DADOS DOS ESPORTES
+  // ============================================================
   const sports = ["Futsal", "Carimba", "Vôlei", "Xadrez", "Dança"];
 
   // ============================================================
-  // 🧱 GERAR HTML DOS INPUTS (COM PLACARES)
+  // 🧱 GERAR HTML DOS INPUTS
   // ============================================================
   function generateBrackets() {
     const container = document.getElementById('bracket-container');
@@ -248,7 +304,6 @@
       const section = document.createElement('section');
       section.className = 'sport-section';
 
-      // Cabeçalho
       const header = document.createElement('div');
       header.className = 'flex items-center gap-4 mb-6';
       header.innerHTML = `
@@ -257,29 +312,21 @@
       `;
       section.appendChild(header);
 
-      // Árvore
       const tree = document.createElement('div');
       tree.className = 'bracket-container';
 
-      // Estrutura dos rounds
       const rounds = [
         {
           label: 'Quartas',
-          matches: [
-            { id: 'q1' }, { id: 'q2' }, { id: 'q3' }, { id: 'q4' }
-          ]
+          matches: [{ id: 'q1' }, { id: 'q2' }, { id: 'q3' }, { id: 'q4' }]
         },
         {
           label: 'Semifinais',
-          matches: [
-            { id: 's1' }, { id: 's2' }
-          ]
+          matches: [{ id: 's1' }, { id: 's2' }]
         },
         {
           label: 'Final',
-          matches: [
-            { id: 'f' }
-          ]
+          matches: [{ id: 'f' }]
         },
         {
           label: '🏆 Campeão',
@@ -297,7 +344,6 @@
         col.appendChild(title);
 
         if (round.isChampion) {
-          // Campeão
           const box = document.createElement('div');
           box.className = 'champion-box';
           box.innerHTML = `
@@ -306,12 +352,10 @@
           `;
           col.appendChild(box);
         } else {
-          // Cada partida
           round.matches.forEach(m => {
             const matchDiv = document.createElement('div');
             matchDiv.className = 'match';
 
-            // Time 1 + placar
             const row1 = document.createElement('div');
             row1.className = 'team-row';
             row1.innerHTML = `
@@ -320,13 +364,11 @@
             `;
             matchDiv.appendChild(row1);
 
-            // VS
             const vs = document.createElement('div');
             vs.className = 'vs-badge';
             vs.textContent = 'VS';
             matchDiv.appendChild(vs);
 
-            // Time 2 + placar
             const row2 = document.createElement('div');
             row2.className = 'team-row';
             row2.innerHTML = `
@@ -340,7 +382,6 @@
         }
 
         tree.appendChild(col);
-        
       });
 
       section.appendChild(tree);
@@ -349,7 +390,7 @@
   }
 
   // ============================================================
-  // 📥 CARREGAR DADOS DO FIREBASE
+  // 📥 CARREGAR DADOS
   // ============================================================
   function carregarDados() {
     const inputs = document.querySelectorAll('.team-input, .score-input');
@@ -367,7 +408,7 @@
   }
 
   // ============================================================
-  // 📤 SALVAR DADOS NO FIREBASE
+  // 📤 SALVAR DADOS
   // ============================================================
   function salvarDados() {
     const btn = document.getElementById('saveBtn');
@@ -410,7 +451,6 @@
   // ============================================================
   window.onload = () => {
     generateBrackets();
-    // Aguarda o DOM atualizar para carregar os dados
     setTimeout(carregarDados, 300);
   };
 </script>

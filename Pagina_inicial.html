@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BORA JOGAR • Início</title>
+
+  <!-- Google Fonts (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Reset e base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #050505;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #22c55e;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0a;
+    }
+
+    /* Header com vidro mais refinado */
+    .glass-header {
+      background: rgba(10, 10, 10, 0.75);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Gradiente do título */
+    .title-gradient {
+      background: linear-gradient(135deg, #ffffff 0%, #22c55e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Hero overlay com gradiente mais dramático */
+    .hero-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.3) 0%,
+        rgba(0, 0, 0, 0.75) 60%,
+        rgba(0, 0, 0, 0.9) 100%
+      );
+    }
+
+    /* Botão primário (verde) */
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #000;
+      font-weight: 700;
+      padding: 14px 36px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.25);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 35px rgba(34, 197, 94, 0.4);
+    }
+
+    /* Botão secundário (borda) */
+    .btn-secondary {
+      background: transparent;
+      color: #fff;
+      font-weight: 600;
+      padding: 14px 36px;
+      border-radius: 50px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      backdrop-filter: blur(4px);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+    }
+    .btn-secondary:hover {
+      border-color: #22c55e;
+      color: #22c55e;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(34, 197, 94, 0.15);
+      background: rgba(34, 197, 94, 0.05);
+    }
+
+    /* Animação de entrada */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-content {
+      animation: fadeInUp 0.9s ease-out forwards;
+    }
+
+    /* Badge de temporada */
+    .season-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 8px 20px 8px 16px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #a3e8b8;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .season-badge .dot {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      animation: pulse-dot 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.7); }
+    }
+
+    /* Responsividade adicional */
+    @media (max-width: 640px) {
+      .btn-primary, .btn-secondary {
+        padding: 12px 28px;
+        font-size: 0.8rem;
+        width: 100%;
+        justify-content: center;
+      }
+      .season-badge {
+        font-size: 0.65rem;
+        padding: 6px 14px 6px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="glass-header fixed top-0 w-full z-50">
+    <div class="max-w-7xl mx-auto px-5 py-4 flex items-center justify-center">
+      <h1 class="text-3xl md:text-4xl font-black italic title-gradient tracking-tight">
+        BORA JOGAR
+      </h1>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+
+    <!-- Imagem de fundo -->
+    <div class="absolute inset-0">
+      <img
+        src="2f0947e1ff1a053b1237f7af9a029b18.jpg"
+        class="w-full h-full object-cover"
+        alt="Interclasse"
+        loading="lazy"
+      />
+      <!-- Overlay -->
+      <div class="absolute inset-0 hero-overlay"></div>
+    </div>
+
+    <!-- Conteúdo -->
+    <div class="relative z-10 hero-content text-center px-6 max-w-4xl mx-auto">
+
+      <!-- Badge -->
+      <div class="season-badge">
+        <span class="dot"></span>
+        Temporada Interclasse
+      </div>
+
+      <!-- Título principal -->
+      <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black italic leading-[1.1] tracking-tight text-white drop-shadow-2xl">
+        INTERCLASSE
+        <span class="title-gradient block sm:inline">MG</span>
+      </h1>
+
+      <!-- Subtítulo / descrição -->
+      <p class="mt-6 text-lg md:text-xl text-gray-300 max-w-2xl mx-auto font-light leading-relaxed">
+        Acompanhe os resultados, chaveamentos e jogos do dia. <br class="hidden sm:block" />
+        Tudo em um só lugar.
+      </p>
+
+      <!-- Botões -->
+      <div class="flex flex-col sm:flex-row gap-5 justify-center mt-10">
+        <button
+          onclick="window.location.href='chaveamento_usuario.html'"
+          class="btn-secondary"
+        >
+          Ver Chaveamentos
+        </button>
+        <button
+          onclick="window.location.href='jogos_do_dia.html'"
+          class="btn-primary"
+        >
+          Jogos do Dia
+        </button>
+      </div>
+
+     
+
+  </section>
+
+</body>
+</html>

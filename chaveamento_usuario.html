@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chaveamentos • BORA JOGAR</title>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+    body {
+      background: radial-gradient(circle at top left, #0a1f12, #050505);
+      background-attachment: fixed;
+      color: white;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(10,10,10,0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .title-gradient {
+      background: linear-gradient(90deg, #ffffff, #22c55e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .green-button {
+      background: #22c55e;
+      color: #000;
+      font-weight: 700;
+      transition: 0.3s;
+    }
+    .green-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(34,197,94,0.3);
+    }
+    .secondary-button {
+      border: 1px solid rgba(255,255,255,0.1);
+      color: white;
+      transition: 0.3s;
+    }
+    .secondary-button:hover {
+      border-color: #22c55e;
+      color: #22c55e;
+    }
+    .match-card {
+      background: rgba(13,13,13,0.8);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 12px 16px;
+      transition: 0.4s ease;
+      min-width: 180px;
+      backdrop-filter: blur(4px);
+      position: relative;
+      overflow: hidden;
+    }
+    .match-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(34,197,94,0.03), transparent);
+      opacity: 0;
+      transition: 0.4s;
+    }
+    .match-card:hover::before {
+      opacity: 1;
+    }
+    .match-card:hover {
+      border-color: rgba(34,197,94,0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    }
+    .match-card.winner-highlight {
+      border-color: #22c55e;
+      box-shadow: 0 0 30px rgba(34,197,94,0.08);
+    }
+    .champion-card {
+      background: linear-gradient(135deg, rgba(34,197,94,0.08), rgba(34,197,94,0.02));
+      border: 2px solid #22c55e;
+      box-shadow: 0 0 40px rgba(34,197,94,0.12), inset 0 0 40px rgba(34,197,94,0.03);
+      border-radius: 18px;
+      padding: 22px 16px;
+      text-align: center;
+      transition: 0.4s;
+    }
+    .champion-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 60px rgba(34,197,94,0.2);
+    }
+    .champion-card .team-name {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #22c55e;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .champion-card .trophy-icon {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .round-label {
+      font-size: 0.65rem;
+      color: #22c55e;
+      letter-spacing: 3px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 12px;
+      opacity: 0.7;
+    }
+    .sport-section {
+      background: rgba(255,255,255,0.01);
+      border-radius: 24px;
+      padding: 30px 20px;
+      margin-bottom: 40px;
+      border: 1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(2px);
+    }
+    .bracket-tree {
+      display: flex;
+      gap: 2.5rem;
+      align-items: stretch;
+      overflow-x: auto;
+      padding: 20px 0 30px;
+      scrollbar-width: thin;
+      scrollbar-color: #22c55e rgba(255,255,255,0.05);
+    }
+    .bracket-tree::-webkit-scrollbar {
+      height: 4px;
+    }
+    .bracket-tree::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+    }
+    .bracket-tree::-webkit-scrollbar-thumb {
+      background: #22c55e;
+      border-radius: 10px;
+    }
+    .round-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 20px;
+      min-width: 190px;
+    }
+    .team-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .team-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .team-badge {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      opacity: 0.3;
+      flex-shrink: 0;
+      transition: 0.3s;
+    }
+    .team-badge.active {
+      opacity: 1;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    .team-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: 0.3s;
+    }
+    .team-name.winner {
+      color: #22c55e;
+      font-weight: 700;
+    }
+    .team-name.empty-team {
+      color: rgba(255,255,255,0.2);
+      font-weight: 400;
+      font-style: italic;
+    }
+    .score-badge {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 6px;
+      padding: 1px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.6);
+      flex-shrink: 0;
+      min-width: 28px;
+      text-align: center;
+      transition: 0.3s;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-badge.winner-score {
+      color: #22c55e;
+      border-color: rgba(34,197,94,0.3);
+      background: rgba(34,197,94,0.08);
+    }
+    .score-badge.loser-score {
+      color: rgba(255,255,255,0.25);
+      border-color: rgba(255,255,255,0.04);
+    }
+    .vs-badge {
+      font-size: 0.55rem;
+      color: rgba(255,255,255,0.12);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-align: center;
+      padding: 2px 0;
+    }
+    .match-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+      margin: 2px 0;
+    }
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: rgba(255,255,255,0.3);
+      font-size: 1.1rem;
+    }
+    .loading-spinner {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(34,197,94,0.1);
+      border-top-color: #22c55e;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .sport-header-icon {
+      width: 4px;
+      height: 28px;
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      border-radius: 4px;
+      box-shadow: 0 0 20px rgba(34,197,94,0.2);
+    }
+    /* Linhas de conexão entre colunas */
+    .round-column:not(:last-child) .match-card::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: -20px;
+      width: 20px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(34,197,94,0.15), rgba(34,197,94,0.02));
+    }
+    .round-column:not(:first-child) .match-card::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -20px;
+      width: 20px;
+      height: 2px;
+      background: linear-gradient(270deg, rgba(34,197,94,0.15), rgba(34,197,94,0.02));
+    }
+    .match-card {
+      position: relative;
+    }
+    /* Placar integrado */
+    .match-score-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    @media (max-width: 640px) {
+      .bracket-tree { gap: 1.2rem; }
+      .round-column { min-width: 150px; }
+      .match-card { padding: 8px 10px; min-width: 140px; }
+      .team-name { font-size: 0.8rem; }
+      .score-badge { font-size: 0.65rem; padding: 0 6px; min-width: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="fixed top-0 w-full z-40 glass px-6 py-4 flex flex-wrap items-center justify-between">
+  <div class="flex items-center gap-3">
+    <h1 class="text-2xl font-black italic text-white">BORA <span class="text-[#22c55e]">JOGAR</span></h1>
+    <span class="text-xs text-zinc-500 hidden sm:inline">• Chaveamentos</span>
+  </div>
+  <nav class="flex gap-3 mt-2 sm:mt-0">
+    <a href="Pagina_inicial.html" class="secondary-button px-4 py-2 rounded-xl text-sm font-medium">Início</a>
+    <a href="chaveamento_usuario.html" class="green-button px-4 py-2 rounded-xl text-sm font-medium">Chaveamentos</a>
+    <a href="jogos_do_dia.html" class="secondary-button px-4 py-2 rounded-xl text-sm font-medium">Jogos do Dia</a>
+  </nav>
+</header>
+
+<main class="pt-28 pb-20 px-6 max-w-7xl mx-auto">
+  <div class="mb-12">
+    <h1 class="text-4xl md:text-5xl font-black italic title-gradient uppercase">Chaveamentos</h1>
+    <p class="text-zinc-400 mt-2">Todos os confrontos com placares atualizados</p>
+  </div>
+  <div id="bracket-container">
+    <div class="loading">
+      <div class="loading-spinner"></div>
+      <div>Carregando chaveamentos...</div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ============================================================
+  // 🔥 CONFIGURAÇÃO DO FIREBASE
+  // ============================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyM9G8GJcLvZ_LzrNQpSxrenxh7o-bM",
+    authDomain: "interclasse-17637.firebaseapp.com",
+    databaseURL: "https://interclasse-17637-default-rtdb.firebaseio.com",
+    projectId: "interclasse-17637",
+    storageBucket: "interclasse-17637.firebasestorage.app",
+    messagingSenderId: "1875919580313",
+    appId: "1:1875919580313:web:f7befa1a7df0e44d2f1c08",
+    measurementId: "G-DDGPPMN8ZL"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const database = firebase.database();
+
+  const sports = ["Futsal", "Carimba", "Vôlei", "Xadrez", "Dança"];
+
+  // Chaves com placar
+  const scoreKeys = {
+    q1: ['q1_t1', 'q1_t2', 'q1_p1', 'q1_p2'],
+    q2: ['q2_t1', 'q2_t2', 'q2_p1', 'q2_p2'],
+    q3: ['q3_t1', 'q3_t2', 'q3_p1', 'q3_p2'],
+    q4: ['q4_t1', 'q4_t2', 'q4_p1', 'q4_p2'],
+    s1: ['s1_t1', 's1_t2', 's1_p1', 's1_p2'],
+    s2: ['s2_t1', 's2_t2', 's2_p1', 's2_p2'],
+    f: ['f_t1', 'f_t2', 'f_p1', 'f_p2'],
+    champion: ['champion']
+  };
+
+  function renderBrackets() {
+    const container = document.getElementById('bracket-container');
+    container.innerHTML = '';
+
+    let totalEsportes = sports.length;
+    let esportesRenderizados = 0;
+
+    sports.forEach(sport => {
+      const prefix = sport.toLowerCase().replace(/[^a-z]/g, '');
+      const allKeys = [];
+      
+      Object.values(scoreKeys).forEach(group => {
+        group.forEach(k => allKeys.push(`${prefix}_${k}`));
+      });
+
+      const values = {};
+      let loaded = 0;
+
+      allKeys.forEach(key => {
+        const ref = database.ref('chaveamentos/' + key);
+        ref.once('value').then(snapshot => {
+          values[key] = snapshot.val() || '';
+          loaded++;
+          if (loaded === allKeys.length) {
+            renderSport(sport, prefix, values, container);
+            esportesRenderizados++;
+            if (esportesRenderizados === totalEsportes) {
+              const loading = container.querySelector('.loading');
+              if (loading) loading.remove();
+            }
+          }
+        }).catch(err => {
+          console.warn('Erro ao carregar ' + key + ':', err);
+          values[key] = '';
+          loaded++;
+          if (loaded === allKeys.length) {
+            renderSport(sport, prefix, values, container);
+            esportesRenderizados++;
+            if (esportesRenderizados === totalEsportes) {
+              const loading = container.querySelector('.loading');
+              if (loading) loading.remove();
+            }
+          }
+        });
+      });
+    });
+  }
+
+  function getVal(values, key, fallback = 'A definir') {
+    return values[key] || fallback;
+  }
+
+  function renderSport(sport, prefix, values, container) {
+    const section = document.createElement('section');
+    section.className = 'sport-section';
+
+    const header = document.createElement('div');
+    header.className = 'flex items-center gap-4 mb-6';
+    header.innerHTML = `
+      <div class="sport-header-icon"></div>
+      <h2 class="text-2xl font-black text-white tracking-wide uppercase">${sport}</h2>
+      <span class="ml-auto text-xs text-zinc-500">${new Date().toLocaleDateString('pt-BR')}</span>
+    `;
+    section.appendChild(header);
+
+    const tree = document.createElement('div');
+    tree.className = 'bracket-tree';
+
+    // Estrutura dos rounds com placar
+    const rounds = [
+      {
+        label: 'Quartas',
+        matches: [
+          { t1: `${prefix}_q1_t1`, t2: `${prefix}_q1_t2`, p1: `${prefix}_q1_p1`, p2: `${prefix}_q1_p2` },
+          { t1: `${prefix}_q2_t1`, t2: `${prefix}_q2_t2`, p1: `${prefix}_q2_p1`, p2: `${prefix}_q2_p2` },
+          { t1: `${prefix}_q3_t1`, t2: `${prefix}_q3_t2`, p1: `${prefix}_q3_p1`, p2: `${prefix}_q3_p2` },
+          { t1: `${prefix}_q4_t1`, t2: `${prefix}_q4_t2`, p1: `${prefix}_q4_p1`, p2: `${prefix}_q4_p2` }
+        ]
+      },
+      {
+        label: 'Semifinais',
+        matches: [
+          { t1: `${prefix}_s1_t1`, t2: `${prefix}_s1_t2`, p1: `${prefix}_s1_p1`, p2: `${prefix}_s1_p2` },
+          { t1: `${prefix}_s2_t1`, t2: `${prefix}_s2_t2`, p1: `${prefix}_s2_p1`, p2: `${prefix}_s2_p2` }
+        ]
+      },
+      {
+        label: 'Final',
+        matches: [
+          { t1: `${prefix}_f_t1`, t2: `${prefix}_f_t2`, p1: `${prefix}_f_p1`, p2: `${prefix}_f_p2` }
+        ]
+      },
+      {
+        label: '🏆 Campeão',
+        matches: [
+          { champ: `${prefix}_champion` }
+        ],
+        isChampion: true
+      }
+    ];
+
+    rounds.forEach((round, idx) => {
+      const col = document.createElement('div');
+      col.className = 'round-column';
+
+      const label = document.createElement('div');
+      label.className = 'round-label';
+      label.textContent = round.label;
+      col.appendChild(label);
+
+      round.matches.forEach((match) => {
+        const card = document.createElement('div');
+        card.className = round.isChampion ? 'champion-card' : 'match-card';
+
+        if (round.isChampion) {
+          const champName = getVal(values, match.champ, 'TBD');
+          const trophy = document.createElement('span');
+          trophy.className = 'trophy-icon';
+          trophy.textContent = champName !== 'TBD' && champName !== '' ? '🏆' : '⏳';
+          card.appendChild(trophy);
+          
+          const name = document.createElement('div');
+          name.className = 'team-name';
+          name.textContent = champName || 'TBD';
+          card.appendChild(name);
+          
+          if (champName && champName !== 'TBD' && champName !== '') {
+            card.style.borderColor = '#fbbf24';
+            card.style.boxShadow = '0 0 50px rgba(251,191,36,0.15)';
+          }
+        } else {
+          const t1Name = getVal(values, match.t1, 'A definir');
+          const t2Name = getVal(values, match.t2, 'A definir');
+          const p1 = getVal(values, match.p1, '');
+          const p2 = getVal(values, match.p2, '');
+          
+          // Determinar vencedor baseado nos placares
+          let winner = null;
+          if (p1 !== '' && p2 !== '' && !isNaN(p1) && !isNaN(p2)) {
+            if (parseInt(p1) > parseInt(p2)) winner = 't1';
+            else if (parseInt(p2) > parseInt(p1)) winner = 't2';
+          }
+
+          // Time 1
+          const row1 = document.createElement('div');
+          row1.className = 'team-row';
+          const info1 = document.createElement('div');
+          info1.className = 'team-info';
+          const badge1 = document.createElement('span');
+          badge1.className = `team-badge${winner === 't1' ? ' active' : ''}`;
+          info1.appendChild(badge1);
+          const name1 = document.createElement('span');
+          name1.className = `team-name${winner === 't1' ? ' winner' : ''}${(!t1Name || t1Name === 'A definir') ? ' empty-team' : ''}`;
+          name1.textContent = t1Name || 'A definir';
+          info1.appendChild(name1);
+          row1.appendChild(info1);
+          
+          const score1 = document.createElement('span');
+          score1.className = `score-badge${winner === 't1' ? ' winner-score' : (p1 !== '' ? ' loser-score' : '')}`;
+          score1.textContent = p1 || '–';
+          row1.appendChild(score1);
+          card.appendChild(row1);
+
+          // VS
+          const vs = document.createElement('div');
+          vs.className = 'vs-badge';
+          vs.textContent = 'VS';
+          card.appendChild(vs);
+
+          // Time 2
+          const row2 = document.createElement('div');
+          row2.className = 'team-row';
+          const info2 = document.createElement('div');
+          info2.className = 'team-info';
+          const badge2 = document.createElement('span');
+          badge2.className = `team-badge${winner === 't2' ? ' active' : ''}`;
+          info2.appendChild(badge2);
+          const name2 = document.createElement('span');
+          name2.className = `team-name${winner === 't2' ? ' winner' : ''}${(!t2Name || t2Name === 'A definir') ? ' empty-team' : ''}`;
+          name2.textContent = t2Name || 'A definir';
+          info2.appendChild(name2);
+          row2.appendChild(info2);
+          
+          const score2 = document.createElement('span');
+          score2.className = `score-badge${winner === 't2' ? ' winner-score' : (p2 !== '' ? ' loser-score' : '')}`;
+          score2.textContent = p2 || '–';
+          row2.appendChild(score2);
+          card.appendChild(row2);
+
+          // Destacar se houver vencedor
+          if (winner) {
+            card.classList.add('winner-highlight');
+          }
+        }
+
+        col.appendChild(card);
+      });
+
+      tree.appendChild(col);
+    });
+
+    section.appendChild(tree);
+    container.appendChild(section);
+  }
+
+  window.onload = renderBrackets;
+</script>
+</body>
+</html>
